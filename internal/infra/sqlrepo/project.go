@@ -45,7 +45,7 @@ func newProjectRepository(tx *gorm.DB) *projectRepository {
 			var err error
 
 			if state.State, err = pm.ToState(); err != nil {
-				return state, nil
+				return state, err
 			}
 
 			state.Name = pm.Name

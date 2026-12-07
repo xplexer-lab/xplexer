@@ -112,7 +112,15 @@ func (r *Repository[E, S, M]) Delete(ctx context.Context, id entity.Id) error {
 		Where("id = ?", id.Hex()).
 		Delete(&model)
 
-	return wrapGormError(res.Error)
+	if res.Error != nil {
+		return wrapGormError(res.Error)
+	}
+
+	if res.RowsAffected == 0 {
+		return entity.ErrNotFound
+	}
+
+	return nil
 }
 
 func (r *Repository[E, S, M]) Save(ctx context.Context, ent E) error {
@@ -129,6 +137,7 @@ func (r *Repository[E, S, M]) Save(ctx context.Context, ent E) error {
 
 	result := r.db.WithContext(ctx).
 		Model(newModel).
+		Select("*"). // write zero values too
 		Omit("id", "created_at").
 		Where("id = ? AND __v = ?", ent.Id().Hex(), version).
 		Updates(newModel)

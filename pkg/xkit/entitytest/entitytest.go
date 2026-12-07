@@ -104,12 +104,30 @@ func (tt *Test) Run(t *testing.T) {
 
 			assert.NoError(t, err)
 			assert.NotNil(t, restored)
+			assert.False(t, restored.Deleted())
 
 			assert.Equal(t, entry.Name, restored.Name)
 			assert.Equal(t, entry.Id(), restored.Id())
 			assert.Equal(t, entry.CreatedAt(), restored.CreatedAt())
 			assert.Equal(t, entry.UpdatedAt(), restored.UpdatedAt())
 			assert.Equal(t, entry.Version(), restored.Version())
+		})
+	})
+
+	t.Run("Delete", func(t *testing.T) {
+		t.Run("returns not found error", func(t *testing.T) {
+			err := repo.Delete(t.Context(), entity.NewId())
+			assert.ErrorIs(t, err, entity.ErrNotFound)
+		})
+
+		t.Run("hides deleted entry", func(t *testing.T) {
+			entry := NewDummy("to delete")
+			require.NoError(t, repo.Insert(t.Context(), entry))
+			require.NoError(t, repo.Delete(t.Context(), entry.Id()))
+
+			_, err := repo.FindOne(t.Context(), entry.Id())
+			assert.ErrorIs(t, err, entity.ErrNotFound)
+			assert.ErrorIs(t, repo.Delete(t.Context(), entry.Id()), entity.ErrNotFound)
 		})
 	})
 
@@ -171,6 +189,30 @@ func (tt *Test) Run(t *testing.T) {
 	})
 
 	t.Run("Save", func(t *testing.T) {
+		t.Run("writes zero values", func(t *testing.T) {
+			entry := NewDummy("not empty")
+			require.NoError(t, repo.Insert(t.Context(), entry))
+
+			entry.Name = ""
+			require.NoError(t, repo.Save(t.Context(), entry))
+
+			restored, err := repo.FindOne(t.Context(), entry.Id())
+			require.NoError(t, err)
+			assert.Empty(t, restored.Name)
+			assert.False(t, restored.Deleted())
+		})
+
+		t.Run("persists soft deletion", func(t *testing.T) {
+			entry := NewDummy("soft delete")
+			require.NoError(t, repo.Insert(t.Context(), entry))
+
+			entry.Delete()
+			require.NoError(t, repo.Save(t.Context(), entry))
+
+			_, err := repo.FindOne(t.Context(), entry.Id())
+			assert.ErrorIs(t, err, entity.ErrNotFound)
+		})
+
 		t.Run("bumps version each time", func(t *testing.T) {
 			entry := NewDummy("0")
 			assert.True(t, entry.Version() == 0, "has default version")

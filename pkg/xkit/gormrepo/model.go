@@ -34,13 +34,19 @@ func (m *Model) ToState() (entity.State, error) {
 		return entity.State{}, err
 	}
 
-	return entity.State{
+	state := entity.State{
 		Id:        id,
 		CreatedAt: m.CreatedAt,
 		UpdatedAt: m.UpdatedAt,
-		DeletedAt: &m.DeletedAt.Time,
 		Version:   m.V,
-	}, nil
+	}
+
+	if m.DeletedAt.Valid {
+		deletedAt := m.DeletedAt.Time
+		state.DeletedAt = &deletedAt
+	}
+
+	return state, nil
 }
 
 func (m *Model) LoadState(s entity.State) error {
@@ -48,8 +54,9 @@ func (m *Model) LoadState(s entity.State) error {
 	m.CreatedAt = s.CreatedAt
 	m.UpdatedAt = s.UpdatedAt
 
+	m.DeletedAt = gorm.DeletedAt{}
 	if s.DeletedAt != nil {
-		m.DeletedAt.Time = *s.DeletedAt
+		m.DeletedAt = gorm.DeletedAt{Time: *s.DeletedAt, Valid: true}
 	}
 
 	m.V = s.Version
