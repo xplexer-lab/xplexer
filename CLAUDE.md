@@ -10,12 +10,12 @@ Early stage: most of this is still skeletal. Planned split is a **control plane*
 
 ## Layout
 
-- `main.go` → `internal/cli` (kingpin). Commands: `control-plane` (HTTP server, default :8080 — the only implemented one), `worker`, `control-plane-ui`, `config validate|gen` (stubs returning "not implemented").
+- `main.go` → `internal/cli` (kingpin). Commands: `control-plane` (HTTP server, default :8080; currently passes a `nil` TxManager, so every request panics), `worker`, `control-plane-ui`, `config validate|gen` (stubs returning "not implemented").
 - `internal/domain/` — aggregates: `Project` (implemented, can create `Schema`), `Schema`, `Message`, `Tenant`, `Upstream`, `User` (mostly skeletons). Domain errors in `errors.go`.
 - `internal/usecases/` — application layer. `BuildRouter(txm)` registers routes (`POST/GET /core/projects`, `GET /core/projects/{id}`). `Repositories` = set of repos bound to one transaction, accessed via `consistency.Tx` / `Repos`.
 - `internal/infra/sqlrepo/` — GORM-backed repositories (postgres, sqlite).
 - `internal/api/`, `internal/config/` — thin/stub (`ControlPlane`, `DataPlane` config structs are empty).
-- `internal/tests/` — acceptance tests driven over HTTP (`httpexpect`), run against sqlite and postgres (testcontainers).
+- `internal/tests/` — acceptance tests driven over HTTP (`httpexpect`), sqlite only for now. Postgres via testcontainers is used only by `gormrepo` tests (behind `INTEGRAL_TEST`).
 - `pkg/xkit/` — reusable framework (see below). **Planned to be extracted** into a separate library at `../xkit`.
 - `tools/` — Go tools declared via the `tool` directive in go.mod: `xplexer-gen-query` (generates query field structs), `xplexer-notify` (test-watch notifications).
 
@@ -44,9 +44,14 @@ Consumed by gplexer too, and later by xplexer-ee. Keep it independent of `intern
 
 - Aggregates expose state via `ToState()`/`Load(state)`; persistence only through repositories inside `consistency.Tx`.
 - Errors via `errpack.New(msg, errpack.Domain()/Infra()/...)`.
-- Generated files (`*_gen.go`, `*_gen_test.go`, `*.pb.go`) are gitignored — regenerate, never hand-edit.
+- Generated files (`*_gen.go`, `*_gen_test.go`, `*.pb.go`) are gitignored — regenerate with `make gen`, never hand-edit. A fresh clone does not build until you run `make gen` (Phase 0 of the roadmap fixes this).
 - CI: `.github/workflows/unit-tests.yml` on `master` and `task/**` branches.
 
-## Known issues
+## Roadmap and known issues
 
-- `tools/xplexer-gen-query` template imports `internal/common/query`, which no longer exists (now `pkg/xkit/query`).
+The roadmap and the full list of known bugs live in `../.claude/plans/xplexer-webhook-service.md` (workspace repo). Read it before larger work. The most important bugs:
+
+- `errpack.Wrap` returns a typed-nil `*Error`, so some callers always see a non-nil error.
+- `gormrepo.Model.ToState` marks every loaded entity as deleted.
+- Transactions aren't real: use cases call `Repos()` outside any transaction.
+- `tools/xplexer-gen-query` is broken (wrong import, wrong template field).
