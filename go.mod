@@ -1,6 +1,6 @@
 module github.com/xplexer-lab/xplexer
 
-go 1.25.5
+go 1.27.4
 
 require (
 	github.com/alecthomas/kingpin v2.2.6+incompatible

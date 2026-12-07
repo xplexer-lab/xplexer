@@ -1,6 +1,6 @@
 # CLAUDE.md — xplexer
 
-Module: `github.com/xplexer-lab/xplexer` (Go 1.25.5). Core product, community edition.
+Module: `github.com/xplexer-lab/xplexer` (Go 1.27.4). Core product, community edition.
 
 ## Purpose
 
