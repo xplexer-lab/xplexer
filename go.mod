@@ -153,5 +153,6 @@ tool (
 	github.com/abice/go-enum
 	github.com/xplexer-lab/xplexer/tools/xplexer-gen-query
 	github.com/xplexer-lab/xplexer/tools/xplexer-notify
+	google.golang.org/protobuf/cmd/protoc-gen-go
 	gotest.tools/gotestsum
 )

@@ -1,5 +1,7 @@
 package consistency
 
+//go:generate go tool go-enum -f=$GOFILE --output-suffix=_enum_gen
+
 import (
 	"context"
 	"net/http"

@@ -3,7 +3,7 @@ package internal;
 
 import "google/protobuf/timestamp.proto";
 
-option go_package = "github.com/xplexer-dev/xplexer/pkg/xkit/bus/internal/pb";
+option go_package = "github.com/xplexer-lab/xplexer/pkg/xkit/bus/internal/pb";
 
 message Person {
   int32 id = 2;
