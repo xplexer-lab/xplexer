@@ -29,7 +29,7 @@ var (
 	TypeDomain       = Type{"domain"}
 	TypeInfra        = Type{"infra"}
 	TypeBootstrap    = Type{"bootstrap"}
-	TypeUnauthorized = Type{"unauthroized"}
+	TypeUnauthorized = Type{"unauthorized"}
 	TypeForbidden    = Type{"forbidden"}
 	TypeUnreachable  = Type{"unreachable"}
 )
@@ -49,7 +49,9 @@ func New(msg string, opts ...Opt) *Error {
 	return err
 }
 
-func Wrap(err error, msg string, opts ...Opt) *Error {
+// Wrap wraps err into an *Error. It returns error rather than *Error, so that
+// a nil input stays a nil error instead of becoming a typed nil.
+func Wrap(err error, msg string, opts ...Opt) error {
 	if err == nil {
 		return nil
 	}
@@ -57,7 +59,18 @@ func Wrap(err error, msg string, opts ...Opt) *Error {
 	return New(msg, append(opts, WithPrev(err))...)
 }
 
+// Error returns the message followed by the wrapped cause, if any.
 func (e *Error) Error() string {
+	if e.prev == nil {
+		return e.msg
+	}
+
+	return e.msg + ": " + e.prev.Error()
+}
+
+// Message returns the message without the wrapped cause, so it is safe to show
+// to API clients.
+func (e *Error) Message() string {
 	return e.msg
 }
 
@@ -131,7 +144,7 @@ func NewDomainf(msg string, args ...any) *Error {
 	)
 }
 
-func WrapDomainf(err error, msg string, args ...any) *Error {
+func WrapDomainf(err error, msg string, args ...any) error {
 	return Wrap(
 		err,
 		fmt.Sprintf(msg, args...),

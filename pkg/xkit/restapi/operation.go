@@ -146,7 +146,7 @@ func (qh *operationHanlder) mapError(err error) (int, bool, ErrorResponse) {
 		switch e.Type() {
 		case errpack.TypeDomain:
 			return http.StatusUnprocessableEntity, false, ErrorResponse{
-				Error: e.Error(),
+				Error: e.Message(),
 			}
 
 		case errpack.TypeForbidden:

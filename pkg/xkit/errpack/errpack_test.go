@@ -64,11 +64,20 @@ func TestErrpack(t *testing.T) {
 		}
 	})
 
+	t.Run("errpack.Error.Error includes the cause", func(t *testing.T) {
+		err := errpack.New("outer", errpack.WithPrev(errors.New("inner")))
+
+		assert.Equal(t, "outer: inner", err.Error())
+		assert.Equal(t, "outer", err.Message())
+	})
+
 	t.Run("errpack.Wrap", func(t *testing.T) {
 		t.Run("returns nil if empty item provided", func(t *testing.T) {
 			var err = new(errpack.Error)
 
-			assert.Nil(t, errpack.Wrap(nil, "wrapped"))
+			// assert.Nil would accept a typed nil, so compare the interface itself
+			assert.True(t, errpack.Wrap(nil, "wrapped") == nil)
+			assert.True(t, errpack.WrapDomainf(nil, "wrapped %d", 1) == nil)
 			assert.ErrorAs(
 				t,
 				errpack.Wrap(errors.New("base"), "wrapped"),
