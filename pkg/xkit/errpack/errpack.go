@@ -32,6 +32,9 @@ var (
 	TypeUnauthorized = Type{"unauthorized"}
 	TypeForbidden    = Type{"forbidden"}
 	TypeUnreachable  = Type{"unreachable"}
+	TypeNotFound     = Type{"not_found"}
+	TypeConflict     = Type{"conflict"}
+	TypeBadRequest   = Type{"bad_request"}
 )
 
 func New(msg string, opts ...Opt) *Error {
@@ -129,6 +132,18 @@ func Unauthorized() Opt {
 
 func Unreachable() Opt {
 	return withType(TypeUnreachable)
+}
+
+func NotFound() Opt {
+	return withType(TypeNotFound)
+}
+
+func Conflict() Opt {
+	return withType(TypeConflict)
+}
+
+func BadRequest() Opt {
+	return withType(TypeBadRequest)
 }
 
 func WithPrev(prev error) Opt {

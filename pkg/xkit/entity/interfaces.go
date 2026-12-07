@@ -10,8 +10,8 @@ import (
 )
 
 var (
-	ErrNotFound       = errpack.New("entity not found", errpack.Domain())
-	ErrOptimisticLock = errpack.New("err optimistic lock", errpack.Infra())
+	ErrNotFound       = errpack.New("entity not found", errpack.NotFound())
+	ErrOptimisticLock = errpack.New("err optimistic lock", errpack.Conflict())
 )
 
 type Dumper[State any] interface {

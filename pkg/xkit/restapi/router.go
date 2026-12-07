@@ -8,6 +8,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/xplexer-lab/xplexer/pkg/xkit/errpack"
+	xlogger "github.com/xplexer-lab/xplexer/pkg/xkit/logger"
 )
 
 type (
@@ -81,6 +82,7 @@ func (r *Router) BuildHandler() (http.Handler, error) {
 
 	router := chi.NewRouter()
 	router.Use(injectLogger(r.logger))
+	router.Use(recoverer)
 	router.Use(r.middlewares...)
 
 	for _, ri := range r.routes {
@@ -116,6 +118,12 @@ func injectLogger(logger *slog.Logger) func(http.Handler) http.Handler {
 	}
 }
 
+// logger prefers the request scoped logger set by xkit/logger.Inject and falls
+// back to the router logger.
 func logger(ctx context.Context) *slog.Logger {
+	if l, ok := xlogger.Lookup(ctx); ok {
+		return l
+	}
+
 	return ctx.Value(loggerKey).(*slog.Logger)
 }

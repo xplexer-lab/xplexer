@@ -27,6 +27,9 @@ func TestErrpack(t *testing.T) {
 				{"domain", errpack.Domain(), errpack.TypeDomain},
 				{"infra", errpack.Infra(), errpack.TypeInfra},
 				{"bootstrap", errpack.Bootstrap(), errpack.TypeBootstrap},
+				{"not found", errpack.NotFound(), errpack.TypeNotFound},
+				{"conflict", errpack.Conflict(), errpack.TypeConflict},
+				{"bad request", errpack.BadRequest(), errpack.TypeBadRequest},
 			}
 
 			for _, tt := range testCases {

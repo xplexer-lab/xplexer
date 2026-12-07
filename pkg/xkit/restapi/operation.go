@@ -98,12 +98,13 @@ func (qh *operationHanlder) handleError(
 	err error,
 ) {
 	ctx := r.Context()
+	log := logger(ctx)
 	status, shouldLogStack, response := qh.mapError(err)
 
 	if shouldLogStack {
-		slog.ErrorContext(ctx, "request failed with internal error", "err", err)
+		log.ErrorContext(ctx, "request failed with internal error", slog.Any("err", err))
 	} else {
-		slog.InfoContext(ctx,
+		log.InfoContext(ctx,
 			"request failed with client error",
 			slog.Any("err", err),
 			slog.Int("status", status),
@@ -114,7 +115,7 @@ func (qh *operationHanlder) handleError(
 	rw.WriteHeader(status)
 
 	if encodeErr := json.NewEncoder(rw).Encode(response); encodeErr != nil {
-		slog.ErrorContext(ctx,
+		log.ErrorContext(ctx,
 			"failed to write error response",
 			slog.Any("encodeErr", encodeErr),
 		)
@@ -144,6 +145,21 @@ func (qh *operationHanlder) mapError(err error) (int, bool, ErrorResponse) {
 	var e *errpack.Error
 	if errors.As(err, &e) {
 		switch e.Type() {
+		case errpack.TypeBadRequest:
+			return http.StatusBadRequest, false, ErrorResponse{
+				Error: e.Message(),
+			}
+
+		case errpack.TypeNotFound:
+			return http.StatusNotFound, false, ErrorResponse{
+				Error: e.Message(),
+			}
+
+		case errpack.TypeConflict:
+			return http.StatusConflict, false, ErrorResponse{
+				Error: e.Message(),
+			}
+
 		case errpack.TypeDomain:
 			return http.StatusUnprocessableEntity, false, ErrorResponse{
 				Error: e.Message(),
@@ -231,12 +247,12 @@ func binderFn[In any](r *http.Request) (any, error) {
 
 	if r.ContentLength > 0 && r.Body != nil {
 		if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
-			return in, err
+			return in, errpack.Wrap(err, "invalid request body", errpack.BadRequest())
 		}
 	}
 
 	if err := defaultBinder.Bind(r, &in); err != nil {
-		return in, err
+		return in, errpack.Wrap(err, "invalid request parameters", errpack.BadRequest())
 	}
 
 	if casted, ok := any(&in).(Sanitizer); ok {

@@ -31,12 +31,17 @@ func Inject(l *Logger) func(http.Handler) http.Handler {
 			l := l.With(
 				slog.String("url", r.URL.String()),
 				slog.String("method", r.Method),
-				slog.Any("headers", r.Header),
 			)
 			r = r.WithContext(context.WithValue(r.Context(), keyLogger, l))
 			next.ServeHTTP(w, r)
 		})
 	}
+}
+
+// Lookup returns the logger injected into ctx, if there is one.
+func Lookup(ctx context.Context) (*Logger, bool) {
+	l, ok := ctx.Value(keyLogger).(*Logger)
+	return l, ok
 }
 
 func FromContext(ctx context.Context) *Logger {

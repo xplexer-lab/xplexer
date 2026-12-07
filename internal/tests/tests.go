@@ -86,12 +86,29 @@ func (tt *Tests) testProjects(t *testing.T) {
 			assert.Equal(t, "my-project", res.Name)
 		})
 
-		t.Run("returns 422 if project does not exist", func(t *testing.T) {
+		t.Run("returns 404 if project does not exist", func(t *testing.T) {
 			tt.test(t).
 				GET("/core/projects/{id}", entity.NewId().Hex()).
 				Expect().
-				Status(http.StatusUnprocessableEntity).
+				Status(http.StatusNotFound).
 				JSON()
+		})
+	})
+
+	t.Run("client errors", func(t *testing.T) {
+		t.Run("returns 400 for malformed id", func(t *testing.T) {
+			tt.test(t).
+				GET("/core/projects/{id}", "not-an-id").
+				Expect().
+				Status(http.StatusBadRequest)
+		})
+
+		t.Run("returns 400 for malformed body", func(t *testing.T) {
+			tt.test(t).
+				POST("/core/projects").
+				WithBytes([]byte(`{"name":`)).
+				Expect().
+				Status(http.StatusBadRequest)
 		})
 	})
 
