@@ -44,7 +44,11 @@ Consumed by gplexer too, and later by xplexer-ee. Keep it independent of `intern
 
 - Aggregates expose state via `ToState()`/`Load(state)`; persistence only through repositories inside `consistency.Tx`.
 - Errors via `errpack.New(msg, errpack.Domain()/Infra()/...)`.
-- Generated files (`*_gen.go`, `*_gen_test.go`, `*.pb.go`) are gitignored — regenerate with `make gen`, never hand-edit. A fresh clone does not build until you run `make gen` (Phase 0 of the roadmap fixes this).
+- **Generated code**:
+  - Every generated Go file ends in `_gen.go` (`_gen_test.go` for test files). go-enum always runs with `--output-suffix=_enum_gen`; `xplexer-gen-query` writes `*_gen.go`. New generators must follow the same suffix.
+  - Exception: `protoc-gen-go` always names its output `*.pb.go`, so those files are also treated as generated.
+  - Generated files are **never committed**: `.gitignore` covers `*_gen.go`, `*_gen_test.go` and `*.pb.go`. Never hand-edit them.
+  - Each generator is declared with `//go:generate` in the package that owns the generated code (planned; today `make gen` / `scripts/gen.sh`). A fresh clone must run generation before `go build`, and so must CI.
 - CI: `.github/workflows/unit-tests.yml` on `master` and `task/**` branches.
 
 ## Roadmap and known issues
