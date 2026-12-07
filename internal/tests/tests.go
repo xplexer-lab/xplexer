@@ -95,6 +95,29 @@ func (tt *Tests) testProjects(t *testing.T) {
 		})
 	})
 
+	t.Run("POST /core/projects", func(t *testing.T) {
+		t.Run("creates project", func(t *testing.T) {
+			var res usecases.ProjectDto
+
+			tt.test(t).
+				POST("/core/projects").
+				WithJSON(usecases.ProjectCreateIn{Name: "created"}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().
+				Decode(&res)
+
+			id := entity.MustParseId(res.ID)
+			t.Cleanup(func() {
+				assert.NoError(t, tt.txm.Repos().Projects.Delete(context.TODO(), id))
+			})
+
+			project, err := tt.txm.Repos().Projects.FindOne(t.Context(), id)
+			require.NoError(t, err)
+			assert.Equal(t, "created", project.Name())
+		})
+	})
+
 	t.Run("client errors", func(t *testing.T) {
 		t.Run("returns 400 for malformed id", func(t *testing.T) {
 			tt.test(t).

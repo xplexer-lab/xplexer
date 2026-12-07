@@ -14,7 +14,11 @@ type ProjectListIn struct{}
 var projectList = restapi.Operation(
 	restapi.WithOpMiddlewares(),
 	restapi.WithHandler(func(ctx context.Context, in ProjectListIn) ([]ProjectDto, error) {
-		repos := Repos(ctx)
+		repos, err := Repos(ctx)
+		if err != nil {
+			return nil, err
+		}
+
 		projects, err := repos.Projects.Find(ctx, query.And())
 
 		if err != nil {

@@ -11,6 +11,8 @@ import (
 
 type txManagerKey[T any] struct{}
 
+type txReposKey[T any] struct{}
+
 // Isolation
 // ENUM(ReadUncommited, ReadCommited, RepeatableRead, Serializable)
 type Isolation string
@@ -19,6 +21,7 @@ type Isolation string
 // ENUM(OptimisticLocking, PessimisticLocking)
 type Strategy int
 
+// Tx runs handler inside a transaction of the TxManager found in ctx.
 func Tx[Out, Repos any](
 	ctx context.Context,
 	handler func(context.Context, Repos) (Out, error),
@@ -26,20 +29,9 @@ func Tx[Out, Repos any](
 ) (Out, error) {
 	var empty Out
 
-	val := ctx.Value(txManagerKey[Repos]{})
-	if val == nil {
-		return empty, errpack.New(
-			"TxManager missing in context: did you forget Inject middleware for this module?",
-			errpack.Unreachable(),
-		)
-	}
-
-	mgr, ok := val.(TxManager[Repos])
-	if !ok {
-		return empty, errpack.New(
-			"TxManager type mismatch in context",
-			errpack.Unreachable(),
-		)
+	mgr, err := manager[Repos](ctx)
+	if err != nil {
+		return empty, err
 	}
 
 	resAny, err := mgr.Do(
@@ -54,11 +46,44 @@ func Tx[Out, Repos any](
 		return empty, err
 	}
 
-	return resAny.(Out), nil
+	// the assertion fails only for a nil interface result, which is the zero value
+	res, _ := resAny.(Out)
+
+	return res, nil
 }
 
-func Repos[Repos any](ctx context.Context) Repos {
-	return ctx.Value(txManagerKey[Repos]{}).(TxManager[Repos]).Repos()
+// Repos returns the repositories bound to the transaction carried by ctx, or
+// non-transactional ones outside a transaction.
+func Repos[Repos any](ctx context.Context) (Repos, error) {
+	if repos, ok := ctx.Value(txReposKey[Repos]{}).(Repos); ok {
+		return repos, nil
+	}
+
+	mgr, err := manager[Repos](ctx)
+	if err != nil {
+		var empty Repos
+		return empty, err
+	}
+
+	return mgr.Repos(), nil
+}
+
+// WithRepos binds transactional repositories to ctx. TxManager implementations
+// use it for the context they pass to the transaction handler.
+func WithRepos[Repos any](ctx context.Context, repos Repos) context.Context {
+	return context.WithValue(ctx, txReposKey[Repos]{}, repos)
+}
+
+func manager[Repos any](ctx context.Context) (TxManager[Repos], error) {
+	mgr, ok := ctx.Value(txManagerKey[Repos]{}).(TxManager[Repos])
+	if !ok {
+		return nil, errpack.New(
+			"TxManager missing in context: did you forget Inject middleware for this module?",
+			errpack.Unreachable(),
+		)
+	}
+
+	return mgr, nil
 }
 
 func Inject[Repos any](

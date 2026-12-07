@@ -46,7 +46,8 @@ func (tx *txManager) Do(
 		Transaction(
 			func(tx *gorm.DB) error {
 				var err error
-				res, err = handle(ctx, newReposiotries(tx))
+				repos := newReposiotries(tx)
+				res, err = handle(consistency.WithRepos(ctx, repos), repos)
 				return err
 			},
 			&sql.TxOptions{Isolation: sql.LevelDefault}, // todo: add possibility to change isolation level
