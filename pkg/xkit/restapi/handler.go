@@ -43,15 +43,15 @@ func WithSuccessCode(code int) OperationOpt {
 func (hc handlerCfg) getSuccessCode() int {
 	if hc.successCode > 0 {
 		return hc.successCode
-	} else {
-		return http.StatusOK
 	}
+
+	return http.StatusOK
 }
 
 func (hc handlerCfg) getErrorCodeFallback() int {
 	if hc.errorCodeFallback > 0 {
 		return hc.errorCodeFallback
-	} else {
-		return http.StatusInternalServerError
 	}
+
+	return http.StatusInternalServerError
 }

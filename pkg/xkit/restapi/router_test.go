@@ -110,7 +110,7 @@ func TestOperation(t *testing.T) {
 		r.Post("/operation", restapi.Operation(
 			restapi.WithHandler(func(ctx context.Context, in opIn) (*opOut, error) {
 				return &opOut{
-					Name: fmt.Sprintf("%s", in.Name),
+					Name: in.Name,
 				}, nil
 			}),
 		))

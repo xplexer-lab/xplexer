@@ -76,7 +76,10 @@ func TestGormRepoPostgres(t *testing.T) {
 	require.NoError(t, err)
 
 	host, err := postgresContainer.Host(ctx)
+	require.NoError(t, err)
+
 	port, err := postgresContainer.MappedPort(ctx, "5432")
+	require.NoError(t, err)
 
 	dsn := fmt.Sprintf(
 		"host=%s port=%s user=%s password=%s dbname=%s",

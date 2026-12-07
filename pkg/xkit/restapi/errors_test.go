@@ -57,7 +57,7 @@ func TestRouter_Errors(t *testing.T) {
 	for _, tt := range testCases {
 		t.Run(tt.name, func(t *testing.T) {
 			httpexpect.Default(t, server.URL).
-				GET("/" + tt.name).
+				GET("/"+tt.name).
 				Expect().
 				Status(tt.status).
 				JSON().Object().HasValue("error", tt.message)

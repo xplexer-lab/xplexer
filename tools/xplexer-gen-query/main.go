@@ -54,9 +54,8 @@ func main() {
 	}
 
 	var fields []FieldData
-	var pkgName string
 
-	pkgName = node.Name.Name
+	pkgName := node.Name.Name
 
 	ast.Inspect(node, func(n ast.Node) bool {
 		t, ok := n.(*ast.TypeSpec)
@@ -109,7 +108,11 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer f.Close()
+	defer func() {
+		if err := f.Close(); err != nil {
+			log.Fatal(err)
+		}
+	}()
 
 	tmpl := template.Must(template.New("criteria").Parse(criteriaTmpl))
 	if err := tmpl.Execute(f, map[string]any{

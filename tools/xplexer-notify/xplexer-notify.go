@@ -28,7 +28,7 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	var failedTests []string
 	var passedCount int
@@ -43,10 +43,11 @@ func main() {
 		}
 
 		if event.Test != "" {
-			if event.Action == "fail" {
+			switch event.Action {
+			case "fail":
 				failedTests = append(failedTests, event.Test)
 				failedCount++
-			} else if event.Action == "pass" {
+			case "pass":
 				passedCount++
 			}
 		}
@@ -56,8 +57,7 @@ func main() {
 }
 
 func sendNotification(passed, failed int, failures []string) {
-	title := "Go Test Results"
-	body := ""
+	var title, body string
 	urgency := "normal"
 	icon := "terminal"
 

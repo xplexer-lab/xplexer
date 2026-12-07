@@ -14,7 +14,6 @@ type (
 		msg  string
 		prev error
 		typ  Type
-		args []any
 	}
 
 	Type struct {

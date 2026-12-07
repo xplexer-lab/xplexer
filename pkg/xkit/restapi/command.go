@@ -10,7 +10,6 @@ type (
 
 	command struct {
 		operationHanlder
-		message string
 	}
 
 	commandOut struct {

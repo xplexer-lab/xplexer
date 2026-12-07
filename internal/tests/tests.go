@@ -59,7 +59,7 @@ func (tt *Tests) testProjects(t *testing.T) {
 	t.Helper()
 
 	t.Run("GET /core/projects/{id}", func(t *testing.T) {
-		t.Run("project is avaliable by id", func(t *testing.T) {
+		t.Run("project is available by id", func(t *testing.T) {
 			project, err := domain.NewProject("my-project")
 			require.NoError(t, err)
 
@@ -136,18 +136,18 @@ func (tt *Tests) testProjects(t *testing.T) {
 	})
 
 	t.Run("GET /core/projects", func(t *testing.T) {
-		t.Run("returns list of existend projects", func(t *testing.T) {
+		t.Run("returns list of existing projects", func(t *testing.T) {
 			p1 := domain.MustNewProject("p1")
 			p2 := domain.MustNewProject("p2")
 			p3 := domain.MustNewProject("p3")
 
-			tt.tx(t, func(ctx context.Context, r usecases.Repositories) error {
+			require.NoError(t, tt.tx(t, func(ctx context.Context, r usecases.Repositories) error {
 				return errors.Join(
 					r.Projects.Insert(ctx, p1),
 					r.Projects.Insert(ctx, p2),
 					r.Projects.Insert(ctx, p3),
 				)
-			})
+			}))
 
 			t.Cleanup(func() {
 				ctx := context.TODO()

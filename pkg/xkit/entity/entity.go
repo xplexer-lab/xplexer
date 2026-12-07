@@ -53,12 +53,14 @@ func (id Id) Validate() error {
 }
 
 func (id *Id) UnmarshalPath(val string) error {
-	if pid, err := ParseId(val); err != nil {
+	pid, err := ParseId(val)
+	if err != nil {
 		return err
-	} else {
-		*id = pid
-		return nil
 	}
+
+	*id = pid
+
+	return nil
 }
 
 type Entity struct {

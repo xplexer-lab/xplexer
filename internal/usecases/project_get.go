@@ -18,10 +18,11 @@ var projectGet = restapi.Operation(
 			return nil, err
 		}
 
-		if project, err := repos.Projects.FindOne(ctx, in.ID); err != nil {
+		project, err := repos.Projects.FindOne(ctx, in.ID)
+		if err != nil {
 			return nil, err
-		} else {
-			return newProjectDto(project), nil
 		}
+
+		return newProjectDto(project), nil
 	}),
 )

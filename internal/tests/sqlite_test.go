@@ -23,5 +23,7 @@ func TestSqlite(t *testing.T) {
 	require.NoError(t, err)
 
 	hander, err := usecases.BuildRouter(repo, logger.NewDummy()).BuildHandler()
+	require.NoError(t, err)
+
 	tests.New(repo, hander).Run(t)
 }

@@ -19,12 +19,12 @@ type Model struct {
 	V         int            `gorm:"column:__v;default:1"`
 }
 
-func (mo *Model) Version() int {
-	return mo.V
+func (m *Model) Version() int {
+	return m.V
 }
 
-func (mo *Model) SetVersion(v int) {
-	mo.V = v
+func (m *Model) SetVersion(v int) {
+	m.V = v
 }
 
 func (m *Model) ToState() (entity.State, error) {

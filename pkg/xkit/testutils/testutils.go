@@ -12,7 +12,7 @@ const (
 )
 
 var (
-	integralTestEnabled bool = false
+	integralTestEnabled bool
 	once                sync.Once
 )
 

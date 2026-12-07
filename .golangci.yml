@@ -5,9 +5,23 @@ run:
 
 linters:
   enable:
-    - gofmt
     - revive
     - misspell
-    # disable:
-    - errcheck # Example: Disable if you find it too strict
+    - errcheck
+  exclusions:
+    presets:
+      - comments
+    rules:
+      # renaming Id, JsonV1 and friends would break the xkit API
+      - linters: [revive]
+        text: "^var-naming:"
+      # handlers and callbacks keep the full signature
+      - linters: [revive]
+        text: "^unused-parameter:"
+      # skeletons that the webhook service roadmap fills in
+      - linters: [unused]
+        path: ^(internal/domain|pkg/xkit/bus)/
 
+formatters:
+  enable:
+    - gofmt

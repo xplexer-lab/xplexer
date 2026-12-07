@@ -41,6 +41,11 @@ jobs:
       - name: Build
         run: go build ./...
 
+      - name: Lint
+        uses: golangci/golangci-lint-action@v8
+        with:
+          version: v2.15.0
+
       - name: Run Unit Tests
         run: |
           mkdir -p .tmp/reports
