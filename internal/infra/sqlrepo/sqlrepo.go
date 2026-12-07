@@ -4,11 +4,26 @@ import (
 	"context"
 	"database/sql"
 
+	"github.com/xplexer-lab/xplexer/internal/config"
 	"github.com/xplexer-lab/xplexer/internal/usecases"
 	"github.com/xplexer-lab/xplexer/pkg/xkit/consistency"
 	"github.com/xplexer-lab/xplexer/pkg/xkit/errpack"
+	"gorm.io/driver/postgres"
+	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )
+
+// Open creates a TxManager for the configured database.
+func Open(db config.Database, cfg *gorm.Config) (usecases.TxManager, error) {
+	switch db.Driver {
+	case config.DriverSqlite:
+		return NewTxManager(sqlite.Open(db.DSN), cfg)
+	case config.DriverPostgres:
+		return NewTxManager(postgres.Open(db.DSN), cfg)
+	default:
+		return nil, errpack.New("unsupported database driver: "+db.Driver, errpack.Bootstrap())
+	}
+}
 
 func NewTxManager(dialector gorm.Dialector, cfg *gorm.Config) (usecases.TxManager, error) {
 	db, err := gorm.Open(dialector, cfg)
@@ -54,6 +69,16 @@ func (tx *txManager) Do(
 		)
 
 	return res, err
+}
+
+// Close closes the underlying connection pool.
+func (tx *txManager) Close() error {
+	db, err := tx.db.DB()
+	if err != nil {
+		return errpack.Wrap(err, "failed to get connection pool", errpack.Infra())
+	}
+
+	return errpack.Wrap(db.Close(), "failed to close connection pool", errpack.Infra())
 }
 
 func (tx *txManager) Repos() usecases.Repositories {

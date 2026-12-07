@@ -7,5 +7,7 @@ import (
 )
 
 func main() {
-	cli.New(os.Args[0]).Run(os.Args[1:])
+	if err := cli.New(os.Args[0]).Run(os.Args[1:]); err != nil {
+		os.Exit(1)
+	}
 }

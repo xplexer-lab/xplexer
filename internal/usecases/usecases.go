@@ -2,16 +2,13 @@ package usecases
 
 import (
 	"log/slog"
-	"os"
 
 	"github.com/xplexer-lab/xplexer/pkg/xkit/consistency"
 	"github.com/xplexer-lab/xplexer/pkg/xkit/logger"
 	"github.com/xplexer-lab/xplexer/pkg/xkit/restapi"
 )
 
-func BuildRouter(txm TxManager) *restapi.Router {
-	log := slog.New(slog.NewTextHandler(os.Stdout, nil))
-
+func BuildRouter(txm TxManager, log *slog.Logger) *restapi.Router {
 	router := restapi.NewRouter()
 	router.Use(logger.Inject(log))
 	router.Use(consistency.Inject(txm))

@@ -1,13 +1,10 @@
 package cli
 
 import (
-	"fmt"
 	"log/slog"
-	"net/http"
 	"os"
 
 	"github.com/alecthomas/kingpin"
-	"github.com/xplexer-lab/xplexer/internal/usecases"
 	"github.com/xplexer-lab/xplexer/pkg/xkit/errpack"
 )
 
@@ -54,12 +51,18 @@ type Cli struct {
 	logLevel string
 }
 
-func (c *Cli) Run(args []string) {
-	if command, err := c.root.Parse(args); err != nil {
+// Run parses args and executes the selected command. The error is already
+// logged; the caller only has to set the exit code.
+func (c *Cli) Run(args []string) error {
+	command, err := c.root.Parse(args)
+	if err != nil {
 		c.logger.Error("failed to execute", slog.Any("err", err))
-	} else {
-		c.logger.Debug("executed", slog.String("command", command))
+		return err
 	}
+
+	c.logger.Debug("executed", slog.String("command", command))
+
+	return nil
 }
 
 func (c *Cli) workerCommand() {
@@ -91,36 +94,6 @@ func (c *Cli) buildLogger() *slog.Logger {
 	}))
 }
 
-func (c *Cli) controlPlaneCommand() {
-	controlPlane := c.root.Command("control-plane", "contol plane")
-
-	config := controlPlane.Flag("config", "Path to configuration file").Short('c').String()
-	port := controlPlane.Flag("port", "Listen port").Short('p').Default("8080").Uint16()
-	host := controlPlane.Flag("host", "Listen host").Short('h').Default("").String()
-
-	controlPlane.Action(func(pc *kingpin.ParseContext) error {
-		c.logger.Info("reading config file", slog.String("path", *config))
-
-		handler, err := usecases.BuildRouter(nil).BuildHandler()
-
-		if err != nil {
-			return err
-		}
-
-		listen := fmt.Sprintf("%s:%d", *host, *port)
-
-		c.logger.Debug("starting server", slog.String("listen", listen))
-
-		// todo: todo: graceful handler
-		http.ListenAndServe(
-			listen,
-			handler,
-		)
-
-		return nil
-	})
-}
-
 func (c *Cli) controlPlaneUiCommand() {
 	cp := c.root.Command("control-plane-ui", "contol plane ui interface")
 	cp.Action(func(pc *kingpin.ParseContext) error {
@@ -131,13 +104,11 @@ func (c *Cli) controlPlaneUiCommand() {
 func (c *Cli) configCommand() {
 	cp := c.root.Command("config", "config related actions")
 
-	cp.
-		Command("validate", "validate config").
-		Arg("path", "path to condif file to validate").
-		Required().
-		Action(func(pc *kingpin.ParseContext) error {
-			return errpack.New("non implemented", errpack.Bootstrap())
-		})
+	validate := cp.Command("validate", "validate config")
+	validate.Arg("path", "path to condif file to validate").Required().String()
+	validate.Action(func(pc *kingpin.ParseContext) error {
+		return errpack.New("non implemented", errpack.Bootstrap())
+	})
 
 	cp.
 		Command("gen", "generate example file name").

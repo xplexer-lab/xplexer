@@ -8,6 +8,7 @@ import (
 	"github.com/xplexer-lab/xplexer/internal/infra/sqlrepo"
 	"github.com/xplexer-lab/xplexer/internal/tests"
 	"github.com/xplexer-lab/xplexer/internal/usecases"
+	"github.com/xplexer-lab/xplexer/pkg/xkit/logger"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )
@@ -21,6 +22,6 @@ func TestSqlite(t *testing.T) {
 	repo, err := sqlrepo.NewTxManager(sqlite.Open(db), &gorm.Config{})
 	require.NoError(t, err)
 
-	hander, err := usecases.BuildRouter(repo).BuildHandler()
+	hander, err := usecases.BuildRouter(repo, logger.NewDummy()).BuildHandler()
 	tests.New(repo, hander).Run(t)
 }

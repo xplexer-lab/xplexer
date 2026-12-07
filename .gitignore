@@ -9,6 +9,9 @@
 !.vscode/plugins.json
 
 
+# local sqlite databases
+*.db
+
 # binaries
 /xplexer
 
